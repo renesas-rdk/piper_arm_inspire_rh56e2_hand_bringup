@@ -69,9 +69,6 @@ ros2 topic pub -1 /agilex_piper_cartesian_motion_controller/target_frame geometr
     }
   }"
   
-  
-  
-  
   ros2 topic pub --once /cartesian_target geometry_msgs/msg/PoseStamped "{
     header: {frame_id: 'base_link'},
     pose: {
@@ -83,9 +80,9 @@ ros2 topic pub -1 /agilex_piper_cartesian_motion_controller/target_frame geometr
 
 
 Test hand position commands:
-  ros2 topic pub -1 /inspire_rh56e2_rh2_hand_joint_position_controller/commands std_msgs/msg/Float64MultiArray "{data: [1.0, 1.2, 1.4, 1.4, 1.4, 1.4]}"
+  ros2 topic pub -1 /inspire_rh56e2_hand_joint_position_controller/commands std_msgs/msg/Float64MultiArray "{data: [1.0, 1.2, 1.4, 1.4, 1.4, 1.4]}"
 
-  ros2 topic pub /inspire_rh56e2_rh2_hand_joint_position_controller/commands control_msgs/msg/GripperCommand "{position: 0.03, max_effort: 10.0}"
+  ros2 topic pub /inspire_rh56e2_hand_joint_position_controller/commands control_msgs/msg/GripperCommand "{position: 0.03, max_effort: 10.0}"
   
 Test extended arm features with GPIO controller:
   # Enable arm functionality
@@ -162,7 +159,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
 
     # Get package directories
     pkg_share = get_package_share_directory("piper_arm_inspire_rh56e2_hand_bringup")
-    # realsense_camera_pkg_share = get_package_share_directory("realsense2_camera")
 
     # Select and process the appropriate XACRO file based on hand side
     if hand_side_value == "left":
@@ -201,7 +197,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
             else "controller_manager.yaml"
         ),
     )
-
     
     cartesian_motion_config = os.path.join(
         pkg_share,
@@ -232,7 +227,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
         pkg_share,
         "config",
         "controller",
-        # "inspire_rh56e2_rh2_hand_joint_position_controller.yaml",
         "inspire_rh56e2_hand_joint_position_controller.yaml",
     )
 
@@ -285,6 +279,16 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
             
         ),
 
+        Node(
+            package='joint_state_publisher',
+            executable='joint_state_publisher',
+            name='joint_state_publisher',
+            output='screen',
+            parameters=[{
+                'source_list': ['/joint_states_hw'],
+            }],
+        ),
+
         # Arm Joint state broadcaster (publishes states from both arm and hand)
         Node(
             package="controller_manager",
@@ -292,20 +296,7 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
             name="joint_state_broadcaster_spawner",
             output="screen",
             arguments=[
-                "arm_joint_state_broadcaster",
-                "--controller-manager",
-                "/controller_manager",
-            ],
-        ),
-
-        # Hand Joint state broadcaster (publishes states from both arm and hand)
-        Node(
-            package="controller_manager",
-            executable="spawner",
-            name="joint_state_broadcaster_spawner",
-            output="screen",
-            arguments=[
-                "hand_joint_state_broadcaster",
+                "joint_state_broadcaster",
                 "--controller-manager",
                 "/controller_manager",
             ],
@@ -455,7 +446,7 @@ def generate_launch_description() -> LaunchDescription:
 
     camera_mode_arg = DeclareLaunchArgument(
         "camera_mode",
-        default_value="eye_to_hand",
+        default_value="eye_in_hand",
         description="Camera mode to select calibration file (empty = none)",
     )
 

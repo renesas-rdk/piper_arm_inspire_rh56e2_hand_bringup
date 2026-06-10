@@ -44,7 +44,7 @@ Test Cartesian motion commands in another terminal with:
   ros2 topic pub -1 /agilex_piper_gpio_controller/target_pose geometry_msgs/msg/PoseStamped "{
     header: {frame_id: 'base_link'},
     pose: {
-      position: {x: 0.2, y: 0.0, z: 0.1},
+      position: {x: 0.3, y: 0.0, z: 0.05},
       orientation: {x: 0.0, y: 1.0, z: 0.0, w: 0.0}
     }
   }"
@@ -137,10 +137,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
     # Get package directories
     pkg_share = get_package_share_directory("piper_arm_inspire_rh56e2_hand_bringup")
     realsense_camera_pkg_share = get_package_share_directory("realsense2_camera")
-    piper_ruckig_cartesian_pkg_share = get_package_share_directory("piper_ruckig_cartesian")
-    tune_ruckig_cartersian = os.path.join(
-            piper_ruckig_cartesian_pkg_share, "config", "trajectory.yaml"
-        )
 
 
     # Select and process the appropriate XACRO file based on hand side
@@ -158,7 +154,7 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
         robot_description_xacro,
         mappings={
             'arm_can_interface': arm_can_interface_value,
-            'use_mock_hardware': false,
+            'use_mock_hardware': "false",
             'hand_speed': hand_speed_value,
             'serial_port': serial_port_value,
             'baudrate': baudrate_value,
@@ -210,11 +206,11 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
     )
 
     # Foxglove bridge launch file
-    foxglove_bridge_launch = os.path.join(
-        get_package_share_directory("foxglove_bridge"),
-        "launch",
-        "foxglove_bridge_launch.xml",
-    )
+    # foxglove_bridge_launch = os.path.join(
+    #     get_package_share_directory("foxglove_bridge"),
+    #     "launch",
+    #     "foxglove_bridge_launch.xml",
+    # )
 
     # Nodes
     nodes: List[Node] = [
@@ -247,6 +243,19 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
             output="screen",
             parameters=[robot_description],
         ),
+
+
+        Node(
+            package='joint_state_publisher',
+            executable='joint_state_publisher',
+            name='joint_state_publisher',
+            output='screen',
+            parameters=[{
+                'source_list': ['/joint_states_hw'],
+            }],
+        ),
+
+
         # Arm Joint state broadcaster (publishes states from both arm and hand)
         Node(
             package="controller_manager",
@@ -254,20 +263,7 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
             name="joint_state_broadcaster_spawner",
             output="screen",
             arguments=[
-                "arm_joint_state_broadcaster",
-                "--controller-manager",
-                "/controller_manager",
-            ],
-        ),
-
-        # Hand Joint state broadcaster (publishes states from both arm and hand)
-        Node(
-            package="controller_manager",
-            executable="spawner",
-            name="joint_state_broadcaster_spawner",
-            output="screen",
-            arguments=[
-                "hand_joint_state_broadcaster",
+                "joint_state_broadcaster",
                 "--controller-manager",
                 "/controller_manager",
             ],
@@ -298,6 +294,9 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
                 "--inactive",
             ],
         ),
+
+
+
         # Arm Cartesian motion controller
         Node(
             package="controller_manager",
@@ -326,19 +325,33 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
         ),
 
         # Hand force controller
+
         Node(
-            package="controller_manager",
-            executable="spawner",
-            name="force_threshold_controller_spawner",
-            output="screen",
+            package='controller_manager',
+            executable='spawner',
+            name='force_threshold_controller_spawner',
+            output='screen',
             arguments=[
-                "inspire_rh56e2_hand_force_threshold_controller",
-                "--controller-manager",
-                "/controller_manager",
+                'inspire_rh56e2_hand_force_threshold_controller',
+                '--controller-manager', '/controller_manager',
             ],
         ),
 
-        # Pose link projector for TCP to tool0 transformation (forward - with hand attached)
+        
+        # Hand motion force controller
+
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            name='motion_mode_controller_spawner',
+            output='screen',
+            arguments=[
+                'inspire_rh56e2_hand_motion_mode_controller',
+                '--controller-manager', '/controller_manager',
+            ],
+        ),
+
+        # # Pose link projector for TCP to tool0 transformation (forward - with hand attached)
         Node(
             package='agilex_piper_utils',
             executable='pose_link_projector',
@@ -382,12 +395,7 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
                 ('gpio_commands', '/agilex_piper_gpio_controller/commands'),
             ],
         ),
-        Node(
-            package='rzv_demo_grasping',
-            executable='scan_node',
-            name='scan_node',
-            output='screen',
-        ),
+
         # Hand gripper action adapter for gripper command interface
         Node(
             package="dexhand_utils",
@@ -405,9 +413,9 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
             ],
         ),
         # Foxglove bridge for web-based visualization
-        IncludeLaunchDescription(
-            FrontendLaunchDescriptionSource(foxglove_bridge_launch)
-        ),
+        # IncludeLaunchDescription(
+        #     FrontendLaunchDescriptionSource(foxglove_bridge_launch)
+        # ),
     ]
 
     return nodes
@@ -418,7 +426,7 @@ def generate_launch_description() -> LaunchDescription:
     # Declare arguments
     arm_can_interface_arg = DeclareLaunchArgument(
         "arm_can_interface",
-        default_value="can0",
+        default_value="can2",
         description="CAN interface for arm hardware communication",
     )
 
@@ -458,7 +466,7 @@ def generate_launch_description() -> LaunchDescription:
 
     camera_mode_arg = DeclareLaunchArgument(
         "camera_mode",
-        default_value="eye_to_hand",
+        default_value="eye_in_hand",
         description="Camera mode to select calibration file (empty = none)",
     )
 
