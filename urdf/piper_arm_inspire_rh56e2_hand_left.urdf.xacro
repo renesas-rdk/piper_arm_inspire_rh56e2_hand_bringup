@@ -3,15 +3,15 @@
 
   <!-- Include the arm and hand macros -->
   <xacro:include filename="$(find agilex_piper_arm_description)/urdf/agilex_piper_arm_macro.xacro" />
-  <xacro:include filename="$(find ruiyan_rh2_hand_description)/urdf/ruiyan_hand_left_macro.xacro" />
-  <xacro:include filename="$(find piper_arm_ruiyan_hand_bringup)/urdf/flange_macro.xacro" />
+  <xacro:include filename="$(find inspire_rh56e2_hand_description)/urdf/inspire_hand_e2_left_macro.xacro" />
+  <xacro:include filename="$(find piper_arm_inspire_rh56e2_hand_bringup)/urdf/flange_macro.xacro" />
   <xacro:include filename="$(find realsense2_description)/urdf/_d435.urdf.xacro" />
 
   <!-- Include ros2_control configurations -->
   <xacro:include
     filename="$(find agilex_piper_ros2_control)/urdf/agilex_piper_macro.ros2_control.xacro" />
   <xacro:include
-    filename="$(find ruiyan_rh2_hand_ros2_control)/urdf/ruiyan_rh2_hand_macro.ros2_control.xacro" />
+    filename="$(find inspire_rh56e2_hand_ros2_control)/urdf/inspire_rh56e2_hand_macro.ros2_control.xacro" />
 
   <!-- Arguments for ros2_control configurations -->
   <!-- agilex_piper_arm -->
@@ -19,10 +19,13 @@
   <xacro:arg name="use_mock_hardware" default="false" />
   <xacro:arg name="motion_mode" default="1" />
   <xacro:arg name="arm_speed" default="50" />
-  <!-- ruiyan_rh_hand -->
-  <xacro:arg name="hand_can_interface" default="can0" />
-  <xacro:arg name="hand_speed" default="1500" />
-  <xacro:arg name="prefix" default="" />
+
+  <!-- inspire_rh56e2_hand -->
+  <xacro:arg name="serial_port" default="/dev/ttyUSB0"/>
+  <xacro:arg name="baudrate" default="115200"/>
+  <xacro:arg name="hand_speed" default="1000"/>
+  <xacro:arg name="prefix" default=""/>
+  
   <!-- Camera arguments -->
   <xacro:arg name="use_nominal_extrinsics" default="false" />
   <xacro:arg name="add_plug" default="false" />
@@ -48,10 +51,10 @@
     <origin xyz="0 0 0" rpy="0 0 0" />
   </xacro:flange>
 
-  <!-- Instantiate the left hand attached to the flange link -->
-  <xacro:ruiyan_hand_left prefix="" parent="$(arg prefix)flange">
-    <origin xyz="0 0 0.02" rpy="0 0 0" />
-  </xacro:ruiyan_hand_left>
+  <!-- Instantiate the left hand -->
+  <xacro:inspire_hand_e2_left prefix="" parent="$(arg prefix)flange">
+    <origin xyz="0 0 0.02" rpy="0 0 0"/>
+  </xacro:inspire_hand_e2_left>
 
   <!-- Instantiate the camera -->
   <xacro:sensor_d435
@@ -73,13 +76,15 @@
     prefix="$(arg prefix)"
   />
 
-  <!-- Add ros2_control for the hand -->
-  <xacro:ruiyan_rh2_hand_ros2_control
-    name="ruiyan_rh2_hand"
-    can_interface="$(arg hand_can_interface)"
+    <!-- Add ros2_control configuration -->
+  <xacro:inspire_rh56e2_hand_ros2_control
+    name="inspire_rh56e2_hand"
+    serial_port="$(arg serial_port)"
+    baudrate="$(arg baudrate)"
     hand_speed="$(arg hand_speed)"
     use_mock_hardware="$(arg use_mock_hardware)"
     prefix="$(arg prefix)"
   />
+
 
 </robot>
