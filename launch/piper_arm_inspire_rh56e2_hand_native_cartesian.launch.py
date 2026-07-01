@@ -459,9 +459,9 @@ def generate_launch_description() -> LaunchDescription:
     )
 
     gripper_mapping_arg = DeclareLaunchArgument(
-        "gripper_mapping",
-        default_value="rh56e2_gripper_joint_mapping.yaml",
-        description="Gripper mapping configuration: rh56e2_gripper_joint_mapping_2finger.yaml, rh56e2_gripper_joint_mapping_3finger.yaml, or rh56e2_gripper_joint_mapping_5finger.yaml",
+        'gripper_mapping',
+        default_value='rh56e2_gripper_joint_mapping.yaml',
+        description='Gripper mapping configuration file for hand gripper action adapter'
     )
 
     camera_mode_arg = DeclareLaunchArgument(
