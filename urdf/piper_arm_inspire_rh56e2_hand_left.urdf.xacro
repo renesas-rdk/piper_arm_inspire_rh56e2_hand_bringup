@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="piper_arm_inspire_rh56e2_hand_left">
+
+  <!-- Include the arm and hand macros -->
+  <xacro:include filename="$(find agilex_piper_arm_description)/urdf/agilex_piper_arm_macro.xacro" />
+  <xacro:include filename="$(find inspire_rh56e2_hand_description)/urdf/inspire_hand_e2_left_macro.xacro" />
+  <xacro:include filename="$(find piper_arm_inspire_rh56e2_hand_bringup)/urdf/flange_macro.xacro" />
+  <xacro:include filename="$(find realsense2_description)/urdf/_d435.urdf.xacro" />
+
+  <!-- Include ros2_control configurations -->
+  <xacro:include
+    filename="$(find agilex_piper_ros2_control)/urdf/agilex_piper_macro.ros2_control.xacro" />
+  <xacro:include
+    filename="$(find inspire_rh56e2_hand_ros2_control)/urdf/inspire_rh56e2_hand_macro.ros2_control.xacro" />
+
+  <!-- Arguments for ros2_control configurations -->
+  <!-- agilex_piper_arm -->
+  <xacro:arg name="arm_can_interface" default="can2" />
+  <xacro:arg name="use_mock_hardware" default="false" />
+  <xacro:arg name="motion_mode" default="1" />
+  <xacro:arg name="arm_speed" default="50" />
+
+  <!-- inspire_rh56e2_hand -->
+  <xacro:arg name="serial_port" default="/dev/ttyUSB0"/>
+  <xacro:arg name="baudrate" default="115200"/>
+  <xacro:arg name="hand_speed" default="1000"/>
+  <xacro:arg name="prefix" default=""/>
+  
+  <!-- Camera arguments -->
+  <xacro:arg name="use_nominal_extrinsics" default="false" />
+  <xacro:arg name="add_plug" default="false" />
+  <xacro:arg name="use_mesh" default="true" />
+
+  <xacro:arg name="camera_xyz" default="0 0 0" />
+  <xacro:arg name="camera_rpy" default="0 0 0" />
+  <xacro:arg name="connect_link" default="world"/>
+
+  <!-- World link for fixing robot to ground -->
+  <link name="world" />
+
+  <!-- Instantiate the arm -->
+  <xacro:agilex_piper_arm prefix="$(arg prefix)" parent="world">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </xacro:agilex_piper_arm>
+
+  <!-- Instantiate the flange -->
+  <xacro:flange prefix="$(arg prefix)" parent_link="$(arg prefix)tool0"
+    flange_radius="0.025"
+    flange_length="0.030"
+    flange_mass="0.05">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </xacro:flange>
+
+  <!-- Instantiate the left hand -->
+  <xacro:inspire_hand_e2_left prefix="" parent="$(arg prefix)flange">
+    <origin xyz="0 0 0.02" rpy="0 0 0"/>
+  </xacro:inspire_hand_e2_left>
+
+  <!-- Instantiate the camera -->
+  <xacro:sensor_d435
+      parent="$(arg prefix)$(arg connect_link)"
+      use_nominal_extrinsics="$(arg use_nominal_extrinsics)"
+      add_plug="$(arg add_plug)"
+      use_mesh="$(arg use_mesh)">
+      <origin xyz="$(arg camera_xyz)" rpy="$(arg camera_rpy)" />
+  </xacro:sensor_d435>
+
+  <!-- Add ros2_control for the arm -->
+  <xacro:agilex_piper_ros2_control
+    name="agilex_piper_arm"
+    can_interface="$(arg arm_can_interface)"
+    use_mock_hardware="$(arg use_mock_hardware)"
+    include_gripper="false"
+    motion_mode="$(arg motion_mode)"
+    speed="$(arg arm_speed)"
+    prefix="$(arg prefix)"
+  />
+
+    <!-- Add ros2_control configuration -->
+  <xacro:inspire_rh56e2_hand_ros2_control
+    name="inspire_rh56e2_hand"
+    serial_port="$(arg serial_port)"
+    baudrate="$(arg baudrate)"
+    hand_speed="$(arg hand_speed)"
+    use_mock_hardware="$(arg use_mock_hardware)"
+    prefix="$(arg prefix)"
+  />
+
+
+</robot>
