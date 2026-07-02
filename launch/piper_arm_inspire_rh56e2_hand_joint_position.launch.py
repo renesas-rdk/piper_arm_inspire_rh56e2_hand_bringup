@@ -304,7 +304,7 @@ def launch_setup(context, *args, **kwargs) -> List:
     force_motion_threshold_controller_spawner = Node(
         package="controller_manager",
         executable="spawner",
-        name="hand_force_motion_threshold_controller_spawner",
+        name="force_motion_threshold_controller_spawner",
         output="screen",
         arguments=[
             "inspire_rh56e2_hand_motion_mode_controller",
@@ -318,7 +318,7 @@ def launch_setup(context, *args, **kwargs) -> List:
         actions=[joint_state_broadcaster_spawner],
     )
 
-    start_joint_position_after_cartesian = RegisterEventHandler(
+    start_joint_position_after_broadcaster = RegisterEventHandler(
         OnProcessExit(
             target_action=joint_state_broadcaster_spawner,
             on_exit=[joint_position_controller_spawner],
@@ -358,7 +358,7 @@ def launch_setup(context, *args, **kwargs) -> List:
         robot_state_publisher_node,
         hand_gripper_action_adapter_node,
         delayed_first_spawner,
-        start_joint_position_after_cartesian,
+        start_joint_position_after_broadcaster,
         start_gpio_after_joint_position,
         start_hand_position_after_gpio,
         start_force_threshold_after_hand_position,
