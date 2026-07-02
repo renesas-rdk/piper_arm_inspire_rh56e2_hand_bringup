@@ -214,7 +214,6 @@ def launch_setup(context, *args, **kwargs) -> List:
         ],
         remappings=[
             ("/controller_manager/robot_description", "/robot_description"),
-            ("/joint_states", "/joint_states_hw"),
         ],
     )
 
@@ -224,21 +223,6 @@ def launch_setup(context, *args, **kwargs) -> List:
         name="robot_state_publisher",
         output="screen",
         parameters=[robot_description],
-    )
-
-    # Joint state publisher to compute mimic joint states from hardware joint states
-    # (joint_state_broadcaster only publishes the 6 active joints; mimic joints like
-    # thumb_intermediate, thumb_distal, and finger distal joints need to be computed)
-    joint_state_publisher_node = Node(
-        package="joint_state_publisher",
-        executable="joint_state_publisher",
-        name="joint_state_publisher",
-        output="screen",
-        parameters=[
-            {
-                "source_list": ["/joint_states_hw"],
-            }
-        ],
     )
 
     hand_gripper_action_adapter_node = Node(
@@ -372,7 +356,6 @@ def launch_setup(context, *args, **kwargs) -> List:
     return [
         ros2_control_node,
         robot_state_publisher_node,
-        joint_state_publisher_node,
         hand_gripper_action_adapter_node,
         delayed_first_spawner,
         start_joint_position_after_cartesian,

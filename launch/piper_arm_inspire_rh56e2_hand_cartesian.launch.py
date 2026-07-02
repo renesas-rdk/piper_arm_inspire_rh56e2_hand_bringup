@@ -266,7 +266,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
             ],
             remappings=[
                 ('/controller_manager/robot_description', '/robot_description'),
-                ('/joint_states', '/joint_states_hw'),
             ],
         ),
         # Robot state publisher for combined system
@@ -276,17 +275,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
             name="robot_state_publisher",
             output="screen",
             parameters=[robot_description],
-            
-        ),
-
-        Node(
-            package='joint_state_publisher',
-            executable='joint_state_publisher',
-            name='joint_state_publisher',
-            output='screen',
-            parameters=[{
-                'source_list': ['/joint_states_hw'],
-            }],
         ),
 
         # Arm Joint state broadcaster (publishes states from both arm and hand)
@@ -300,19 +288,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
                 "--controller-manager",
                 "/controller_manager",
             ],
-        ),
-
-        # Joint state publisher to compute mimic joint states from hardware joint states
-        # (joint_state_broadcaster only publishes the 6 active joints; mimic joints like
-        # thumb_intermediate, thumb_distal, and finger distal joints need to be computed)
-        Node(
-            package='joint_state_publisher',
-            executable='joint_state_publisher',
-            name='joint_state_publisher',
-            output='screen',
-            parameters=[{
-                'source_list': ['/joint_states_hw'],
-            }],
         ),
 
         # Arm Cartesian motion controller
