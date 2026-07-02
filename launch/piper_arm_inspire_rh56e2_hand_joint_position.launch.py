@@ -25,7 +25,6 @@ This launch file starts:
 - joint_position_controller: Provides Cartesian space motion control for the arm
 - hand_position_controller: Provides direct position commands for hand joints
 - gpio_controller: Provides extended arm features (administrative control, pose feedback, status monitoring)
-- foxglove_bridge: WebSocket bridge for Foxglove Studio visualization
 
 Usage:
   # For physical robot with CAN and serial interfaces:
@@ -37,8 +36,6 @@ Usage:
 
   # For SIMULATION/TESTING without physical hardware (RECOMMENDED for testing):
   ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_joint_position.launch.py use_mock_hardware:=true
-
-  Then connect Foxglove Studio to ws://<foxglove_bridge_ip>:8765
 
 Test joint position commands in another terminal with:
 
@@ -68,6 +65,7 @@ NOTE: Use 'use_mock_hardware:=true' for simulation or safe testing without physi
 import os
 from typing import List
 
+import launch.logging
 import xacro
 import yaml
 from ament_index_python.packages import get_package_share_directory
@@ -81,6 +79,8 @@ from launch.actions import (
 from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
+_logger = launch.logging.get_logger("piper_arm_inspire_rh56e2_hand_bringup")
 
 
 def list_to_str(items: list, separator: str = " ") -> str:
@@ -127,6 +127,13 @@ def launch_setup(context, *args, **kwargs) -> List:
                         "connect_link": calib_params.get("connect_link", ""),
                     }
                 )
+        else:
+            _logger.warning(
+                f"camera_mode='{camera_mode_value}' but no calibration file was found "
+                f"at {camera_pose_calibration_file}. The camera will fall back to the "
+                "URDF default pose (identity at the default link). Check the camera_mode "
+                "value or add the corresponding config/handeyecalibration/*.yaml file."
+            )
 
     # Get package directories
     pkg_share = get_package_share_directory("piper_arm_inspire_rh56e2_hand_bringup")

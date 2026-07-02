@@ -25,7 +25,6 @@ This launch file starts:
 - cartesian_motion_controller: Provides Cartesian space motion control for the arm
 - hand_position_controller: Provides direct position commands for hand joints
 - gpio_controller: Provides extended arm features (administrative control, pose feedback, status monitoring)
-- foxglove_bridge: WebSocket bridge for Foxglove Studio visualization
 
 Usage:
   # For physical robot with CAN and serial interfaces:
@@ -37,8 +36,6 @@ Usage:
 
   # For SIMULATION/TESTING without physical hardware (RECOMMENDED for testing):
     ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_cartesian.launch.py use_mock_hardware:=true
-
-  Then connect Foxglove Studio to ws://<foxglove_bridge_ip>:8765
 
 Test Cartesian motion commands in another terminal with:
 
@@ -106,15 +103,10 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
-    IncludeLaunchDescription,
     OpaqueFunction,
 )
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from launch.launch_description_sources import (
-    PythonLaunchDescriptionSource,
-    FrontendLaunchDescriptionSource,
-)
 
 
 def list_to_str(lst, sep=" "):
@@ -236,13 +228,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
 
     hand_force_motion_controller_config = os.path.join(
         pkg_share, 'config', 'controller', 'inspire_rh56e2_hand_motion_mode_controller.yaml'
-    )
-
-    # Foxglove bridge launch file
-    foxglove_bridge_launch = os.path.join(
-        get_package_share_directory("foxglove_bridge"),
-        "launch",
-        "foxglove_bridge_launch.xml",
     )
 
     # Nodes
@@ -395,10 +380,6 @@ def launch_setup(context, *args, **kwargs) -> List[Node]:
                 }
             ],
         ),
-        # # Foxglove bridge for web-based visualization
-        # IncludeLaunchDescription(
-        #     FrontendLaunchDescriptionSource(foxglove_bridge_launch)
-        # ),
     ]
 
     return nodes
