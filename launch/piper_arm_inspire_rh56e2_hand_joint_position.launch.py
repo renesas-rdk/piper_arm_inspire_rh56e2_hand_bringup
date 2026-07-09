@@ -383,7 +383,7 @@ def generate_launch_description() -> LaunchDescription:
     )
     arm_can_interface_arg = DeclareLaunchArgument(
         "arm_can_interface",
-        default_value="can0",
+        default_value="can2",
         description="CAN interface for arm hardware communication",
     )
     serial_port_arg = DeclareLaunchArgument(
