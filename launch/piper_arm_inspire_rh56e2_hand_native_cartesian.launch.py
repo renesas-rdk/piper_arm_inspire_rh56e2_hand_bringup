@@ -32,10 +32,10 @@ Usage:
   ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_native_cartesian.launch.py arm_can_interface:=can1 serial_port:=/dev/ttyUSB1
 
   # For right hand configuration:
-  ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand.launch.py hand_side:=right
+  ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_native_cartesian.launch.py hand_side:=right
 
   # For SIMULATION/TESTING without physical hardware (RECOMMENDED for testing):
-  ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand.launch.py use_mock_hardware:=true
+  ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_cartesian.launch.py use_mock_hardware:=true
 
 Test Cartesian motion commands in another terminal with:
   ros2 topic pub -1 /agilex_piper_gpio_controller/target_pose geometry_msgs/msg/PoseStamped "{

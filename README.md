@@ -29,10 +29,22 @@ ROS 2 package that provides launch files, controller configurations, and robot d
 
 ## Launch Modes
 
-### Main System Launch
-Launch the complete integrated arm-hand system:
+### Cartesian Motion Control
+Arm driven by `cartesian_motion_controller`, hand by joint position control:
 ```bash
-ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand.launch.py
+ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_cartesian.launch.py
+```
+
+### Joint Position Control
+Direct joint position commands for both arm and hand:
+```bash
+ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_joint_position.launch.py
+```
+
+### Native Cartesian Control
+Arm Cartesian control through the arm firmware (MOVE P) via GPIO interfaces. Physical hardware only; `use_mock_hardware` is forced to `false`:
+```bash
+ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_native_cartesian.launch.py
 ```
 
 ### Display Launch (Visualization Only)
@@ -42,20 +54,30 @@ ros2 launch piper_arm_inspire_rh56e2_hand_bringup display_foxglove.launch.py
 ```
 
 ## Launch Arguments
-All launch files support the following arguments:
-- `can_interface`: CAN interface for arm communication (default: "can2")
-- `hand_id`: Hand ID for communication (default: "1")
-- `use_mock_hardware`: Use mock hardware for testing (default: "false")
-- `hand_side`: Hand configuration: "left" or "right" (default: "left")
+Arguments of the control launch files (defaults differ per file):
+
+| Argument | Description | cartesian | joint_position | native_cartesian |
+|---|---|---|---|---|
+| `use_mock_hardware` | Use mock hardware for testing | `false` | `false` | forced `false` |
+| `arm_can_interface` | CAN interface for the arm | `can0` | `can2` | `can2` |
+| `arm_speed` | Arm speed percentage | `50` | `50` | `10` |
+| `serial_port` | Serial port for the hand | `/dev/ttyUSB0` | `/dev/ttyUSB0` | `/dev/ttyUSB0` |
+| `baudrate` | Hand serial baud rate | `115200` | `115200` | `115200` |
+| `hand_speed` | Hand speed | `1000` | `1000` | `1000` |
+| `hand_side` | `left` or `right` | `right` | `right` | `right` |
+| `gripper_mapping` | Gripper joint mapping file | `rh56e2_gripper_joint_mapping.yaml` | same | same |
+| `camera_mode` | Camera mounting mode | `eye_in_hand` | `eye_in_hand` | `eye_in_hand` |
+
+`display_foxglove.launch.py` accepts `hand_side` (default `right`) and `use_mock_hardware` (default `true`).
 
 ### Examples
 ```bash
 # Physical system with custom interfaces
-ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand.launch.py \
-  can_interface:=can1 hand_id:=2
+ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_cartesian.launch.py \
+  arm_can_interface:=can1 serial_port:=/dev/ttyUSB1
 
-# Right hand configuration
-ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand.launch.py hand_side:=right
+# Left hand configuration
+ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_cartesian.launch.py hand_side:=left
 
 # Simulation mode (no physical hardware)
 ros2 launch piper_arm_inspire_rh56e2_hand_bringup piper_arm_inspire_rh56e2_hand_cartesian.launch.py use_mock_hardware:=true
